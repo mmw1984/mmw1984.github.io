@@ -7,7 +7,7 @@ const translations = {
 
         // Intro
         'hero_title': "Hello, I'm Marco Wong.",
-        'hero_subtitle': 'Building real apps with AI.',
+        'hero_subtitle': 'Building real apps with AI',
         'btn_blog': 'Read my blog',
         'btn_contact': 'Email me',
 
@@ -42,8 +42,8 @@ const translations = {
 
         // Intro
         'hero_title': '你好，我係黃梓峰。',
-        'hero_subtitle': '用 AI 寫真嘅 App。',
-        'btn_blog': '睇吓我嘅網誌',
+        'hero_subtitle': '用 AI 製作真嘅 app',
+        'btn_blog': '睇一睇我嘅 blog',
         'btn_contact': 'Email 我',
 
         // About

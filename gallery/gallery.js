@@ -1,14 +1,18 @@
-// Gallery renderer: loads gallery.json, renders grid, and shows date in a lightbox
+// Gallery renderer: loads gallery.json, renders grid, opens PhotoSwipe lightbox
+import PhotoSwipe from 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js';
+
 (function(){
   const grid = document.getElementById('galleryGrid');
   if (!grid) return;
 
-  const lightbox = document.getElementById('lightbox');
-  const lbImg = document.getElementById('lightboxImage');
-  const lbClose = document.querySelector('.lightbox-close');
-  const stage = document.getElementById('lightbox');
-
   const getLang = () => localStorage.getItem('language') || ((navigator.language || '').startsWith('zh') ? 'zh-HK' : 'en');
+
+  const t = (key, fallback, lang) => {
+    const table = typeof translations !== 'undefined' ? translations[lang || getLang()] : null;
+    return (table && table[key]) || fallback || key;
+  };
+
+  const imgPath = item => 'gallery/' + String(item.src).replace(/^gallery\//, '');
 
   // Format date for display (accepts string or Date). Localized: zh -> "YYYY年M月D日", otherwise "DD Mon YYYY"
   function formatDisplayDate(raw, lang) {
@@ -43,24 +47,55 @@
     }
   }
 
-  // Fetch gallery data
-  fetch('gallery/gallery.json', { cache: 'no-store' })
-    .then(r => r.json())
-    .then(items => {
-      renderGrid(items);
-    })
-    .catch(err => {
-      console.error('Failed to load gallery.json', err);
-      grid.innerHTML = '<div style="opacity:.7">Cannot load gallery.</div>';
-    });
+  // exifr is only needed when a slide has no JSON date — load on demand.
+  let exifrPromise = null;
+  function loadExifr() {
+    if (!exifrPromise) {
+      exifrPromise = new Promise((resolve, reject) => {
+        if (window.exifr) return resolve(window.exifr);
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js?v=1';
+        s.onload = () => resolve(window.exifr);
+        s.onerror = () => reject(new Error('exifr failed to load'));
+        document.head.appendChild(s);
+      });
+    }
+    return exifrPromise;
+  }
+
+  // Resolve a display date for an item: JSON date first, EXIF as fallback.
+  // Result is cached on the slide data object (_exifDate: undefined=unchecked, null=none, Date|string=found).
+  async function resolveDate(slide) {
+    const item = slide._item;
+    if (item.date && item.date.trim()) return item.date;
+    if (slide._exifDate !== undefined) return slide._exifDate;
+    slide._exifDate = null;
+    try {
+      const exifr = await loadExifr();
+      if (exifr && typeof exifr.parse === 'function') {
+        const resp = await fetch(slide.src);
+        const buf = await resp.arrayBuffer();
+        const exif = await exifr.parse(buf).catch(() => null);
+        if (exif && exif.DateTimeOriginal) {
+          const d = new Date(exif.DateTimeOriginal);
+          if (!isNaN(d)) slide._exifDate = d;
+        }
+      }
+    } catch {}
+    return slide._exifDate;
+  }
 
   let galleryItems = [];
-  let currentIndex = -1;
+  let thumbImgs = [];
+  let slidesPromise = null;
+
   function renderGrid(items){
     galleryItems = items;
+    slidesPromise = null; // captions depend on language; rebuild slide data on next open
     const lang = getLang();
     grid.innerHTML = '';
-    items.forEach((item, idx) => {
+    thumbImgs = [];
+    items.forEach((item) => {
       const fig = document.createElement('figure');
       fig.className = 'gallery-item';
       fig.tabIndex = 0;
@@ -70,9 +105,7 @@
       const img = document.createElement('img');
       img.loading = 'lazy';
       img.decoding = 'async';
-      // JSON paths are relative to /gallery/
-      const imgPath = `gallery/${item.src}`.replace(/\/*(gallery\/)*/,'gallery/');
-      img.src = imgPath;
+      img.src = imgPath(item);
       img.alt = item.alt || '';
 
       const title = item.caption?.[lang] || item.caption?.en || '';
@@ -88,284 +121,177 @@
       if (item.date && item.date.trim()) {
         const dateElement = document.createElement('span');
         dateElement.className = 'gallery-date';
-        dateElement.textContent = formatDisplayDate(item.date, getLang());
+        dateElement.textContent = formatDisplayDate(item.date, lang);
         meta.appendChild(dateElement);
       }
 
       fig.appendChild(img);
       fig.appendChild(meta);
       grid.appendChild(fig);
+      thumbImgs.push(img);
 
-      const open = () => openLightbox(idx, item, img, title, imgPath);
+      const open = () => openAt(galleryItems.indexOf(item));
       fig.addEventListener('click', open);
       fig.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
   }
 
-  let scale = 1, originX = 0, originY = 0, startX = 0, startY = 0, isPanning = false;
-  // Track multi-touch pointers for pinch zoom
-  const pointers = new Map();
-  let pinchStartDistance = 0;
-  let pinchStartScale = 1;
-  let pinchCenter = { x: 0, y: 0 };
-  let isPinching = false;
-  function applyTransform(){
-    lbImg.style.transform = `translate(${originX}px, ${originY}px) scale(${scale})`;
+  function dimsOf(img){
+    if (img.naturalWidth) {
+      return Promise.resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    }
+    return img.decode()
+      .then(() => ({ width: img.naturalWidth, height: img.naturalHeight }))
+      .catch(() => ({ width: 1200, height: 1500 }));
   }
 
-  async function openLightbox(index, item, imgEl, title, imgPath){
-    currentIndex = index;
-    // Show modal
-    lightbox.classList.add('open');
-    lbImg.src = imgPath || imgEl.currentSrc || imgEl.src;
-    lbImg.alt = title || imgEl.alt || '';
-  // reset transform
-  scale = 1; originX = 0; originY = 0; applyTransform();
-  // reset gesture state
-  pointers.clear();
-  pinchStartDistance = 0; pinchStartScale = 1; pinchCenter = {x:0,y:0};
-
-    // Update lightbox caption
-    const captionEl = document.getElementById('lightboxCaption');
-    if (captionEl) {
-      captionEl.textContent = title || '';
+  // PhotoSwipe needs intrinsic dimensions for every slide up front.
+  // The grid thumbnails are the same files, so decode() is cheap.
+  function buildSlides() {
+    if (!slidesPromise) {
+      slidesPromise = Promise.all(galleryItems.map(async (item, i) => {
+        const d = await dimsOf(thumbImgs[i]);
+        return {
+          src: imgPath(item),
+          width: d.width,
+          height: d.height,
+          alt: item.alt || '',
+          element: thumbImgs[i],
+          _item: item,
+        };
+      }));
     }
-
-    // Update lightbox metadata if elements exist
-    const metaDate = document.getElementById('lightboxMeta');
-    if (metaDate) {
-      const lang = getLang();
-      const t = (k, fallback) => (window.translations && window.translations[lang] && window.translations[lang][k]) || fallback || k;
-      const loadingText = t('exif_loading', 'Loading…');
-      metaDate.innerHTML = loadingText;
-
-      try {
-        // Check if JSON has date first
-        let shotDate = item.date && item.date.trim() ? item.date : null;
-
-        // If no date in JSON, try to get from EXIF
-        if (!shotDate) {
-          if (window.exifr && typeof window.exifr.parse === 'function') {
-            try {
-              const resp = await fetch(imgPath);
-              const buf = await resp.arrayBuffer();
-              const exif = await window.exifr.parse(buf).catch(() => null);
-
-              if (exif && exif.DateTimeOriginal) {
-                // Use Date object from EXIF for consistent formatting
-                try {
-                  const d = new Date(exif.DateTimeOriginal);
-                  if (!isNaN(d)) shotDate = d;
-                } catch {}
-              }
-            } catch {}
-          }
-        }
-
-        if (shotDate) {
-        metaDate.innerHTML = `<span>${formatDisplayDate(shotDate, lang)}</span>${item.camera ? `<span>${item.camera}</span>` : ''}`;
-        } else {
-          metaDate.innerHTML = t('exif_na', 'Date not available');
-        }
-      } catch (e) {
-        console.warn('Date read failed', e);
-        const lang2 = getLang();
-        const t2 = (k, fallback) => (window.translations && window.translations[lang2] && window.translations[lang2][k]) || fallback || k;
-        metaDate.innerHTML = t2('exif_na', 'Date not available');
-      }
-    }
+    return slidesPromise;
   }
 
-  function closeLightbox(){
-    lightbox.classList.remove('open');
-    // clear src to stop decoding on low devices
-    lbImg.src = '';
-  }
+  let captionRefs = null;
 
-  lbClose?.addEventListener('click', closeLightbox);
-  lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox(); });
-
-  // Zoom helper with optional focal point (client coords relative to stage)
-  function zoom(delta, cx, cy){
-    const newScale = Math.max(0.5, Math.min(5, scale + delta));
-    if (newScale === scale) return;
-    if (typeof cx === 'number' && typeof cy === 'number') {
-      // Adjust translation so the point under the cursor stays fixed
-      // origin' = c - (c - origin) * (new/old)
-      originX = cx - (cx - originX) * (newScale / scale);
-      originY = cy - (cy - originY) * (newScale / scale);
-    } else {
-      // Fallback: scale around current origin
-      originX *= newScale/scale; originY *= newScale/scale;
-    }
-    scale = newScale; applyTransform();
-  }
-  // Double-click/tap to reset zoom
-  stage?.addEventListener('dblclick', (e) => {
-    // Toggle between fit (1) and zoomed (2x) centered at click/tap
-    const rect = stage.getBoundingClientRect();
-    const cx = e.clientX - rect.left;
-    const cy = e.clientY - rect.top;
-    if (scale > 1) { scale=1; originX=0; originY=0; applyTransform(); }
-    else { zoom(1, cx, cy); }
-  });
-
-  // Swipe origin for lightbox navigation when not zoomed (pointer-based, works for mouse & touch)
-  let swipeStartX = 0, swipeStartY = 0;
-  let swipeArmed = false;
-  // Pan with mouse/touch + Pinch zoom (multi-pointer)
-  stage?.addEventListener('pointerdown', (e) => {
-    if (!lightbox.classList.contains('open')) return;
-    // Don't interfere with control buttons — let their click handlers fire normally
-    if (e.target.closest('button')) return;
-    stage.setPointerCapture?.(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      // Initialize pinch
-      const pts = Array.from(pointers.values());
-      pinchStartDistance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      pinchStartScale = scale;
-      const rect = stage.getBoundingClientRect();
-      pinchCenter = { x: (pts[0].x + pts[1].x)/2 - rect.left, y: (pts[0].y + pts[1].y)/2 - rect.top };
-      isPinching = true;
-      isPanning = false;
-    } else if (pointers.size === 1) {
-      if (scale > 1) {
-        // Only pan when zoomed
-        isPanning = true;
-        startX = e.clientX - originX; startY = e.clientY - originY;
-      } else {
-        // Record swipe origin when at 1x
-        isPanning = false;
-        swipeStartX = e.clientX; swipeStartY = e.clientY;
-        swipeArmed = true;
-      }
-    }
-  });
-  stage?.addEventListener('pointermove', (e) => {
-    if (!lightbox.classList.contains('open')) return;
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-  if (pointers.size === 2) {
-      // Pinch to zoom
-      const pts = Array.from(pointers.values());
-      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (pinchStartDistance > 0) {
-        let newScale = pinchStartScale * (dist / pinchStartDistance);
-        newScale = Math.max(0.5, Math.min(5, newScale));
-        const rect = stage.getBoundingClientRect();
-        // Current center
-        const cx = (pts[0].x + pts[1].x)/2 - rect.left;
-        const cy = (pts[0].y + pts[1].y)/2 - rect.top;
-        // Adjust translation based on change in scale around center
-        originX = cx - (pinchCenter.x - originX) * (newScale / scale) - (cx - pinchCenter.x);
-        originY = cy - (pinchCenter.y - originY) * (newScale / scale) - (cy - pinchCenter.y);
-        scale = newScale;
-        applyTransform();
-      }
-      isPanning = false; // disable panning during pinch
-    } else if (isPanning && pointers.size === 1 && scale > 1) {
-      originX = e.clientX - startX; originY = e.clientY - startY; applyTransform();
-    }
-  });
-  stage?.addEventListener('pointerup', (e) => {
-    // Swipe navigation at 1x (pointer-based) — must run before clearing pointers
-    // Only if swipe was armed (pointerdown was not on a button)
-    if (swipeArmed && pointers.size === 1 && scale === 1 && !isPinching) {
-      const dx = e.clientX - swipeStartX;
-      const dy = Math.abs(e.clientY - swipeStartY);
-      if (Math.abs(dx) > 60 && dy < 80) {
-        if (dx < 0) showIndex(currentIndex+1); else showIndex(currentIndex-1);
-      }
-    }
-    stage.releasePointerCapture?.(e.pointerId);
-    pointers.delete(e.pointerId);
-  if (pointers.size < 2) { pinchStartDistance = 0; isPinching = false; }
-    if (pointers.size === 0) { isPanning = false; swipeStartX = 0; swipeStartY = 0; swipeArmed = false; }
-  });
-  stage?.addEventListener('pointercancel', (e) => {
-    stage.releasePointerCapture?.(e.pointerId);
-    pointers.delete(e.pointerId);
-  if (pointers.size < 2) { pinchStartDistance = 0; isPinching = false; }
-    if (pointers.size === 0) { isPanning = false; swipeStartX = 0; swipeStartY = 0; swipeArmed = false; }
-  });
-  stage?.addEventListener('wheel', (e) => {
-    if (!lightbox.classList.contains('open')) return;
-    e.preventDefault();
-    const rect = stage.getBoundingClientRect();
-    const cx = e.clientX - rect.left; const cy = e.clientY - rect.top;
-    zoom(e.deltaY>0?-0.1:0.1, cx, cy);
-  }, { passive:false });
-
-  // Hidden navigation: keyboard and swipe only (no visible buttons)
-  function showIndex(i){
-    if (!galleryItems.length) return;
-    currentIndex = (i + galleryItems.length) % galleryItems.length;
-    const item = galleryItems[currentIndex];
-    const imgPath = `gallery/${item.src}`.replace(/\/*(gallery\/)*/,'gallery/');
+  function updateCaption(pswp) {
+    if (!captionRefs) return;
+    const data = (pswp.currSlide && pswp.currSlide.data) || pswp.getItemData(pswp.currIndex);
+    const item = data && data._item;
+    if (!item) return;
     const lang = getLang();
     const title = item.caption?.[lang] || item.caption?.en || '';
-    openLightbox(currentIndex, item, {src:imgPath}, title, imgPath);
-  }
-  // Keyboard arrows
-  window.addEventListener('keydown', (e) => {
-    if (!lightbox.classList.contains('open')) return;
-    if (e.key === 'ArrowLeft') showIndex(currentIndex-1);
-    if (e.key === 'ArrowRight') showIndex(currentIndex+1);
-  });
-  // Touch swipe (kept for older browsers; pointer-based swipe above is primary)
-  let touchStartX = 0, touchEndX = 0, touchStartY = 0, touchEndY = 0;
-  stage?.addEventListener('touchstart', (e) => {
-    if (e.target.closest('button')) return;
-    if (scale > 1 || isPinching) return; // disable swipe detection when zoomed or pinching
-    if (e.touches.length === 1) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
-  }, { passive: true });
-  stage?.addEventListener('touchmove', (e) => {
-    if (e.target.closest('button')) return;
-    if (scale > 1 || isPinching) return;
-    if (e.touches.length === 1) { touchEndX = e.touches[0].clientX; touchEndY = e.touches[0].clientY; }
-  }, { passive: true });
-  stage?.addEventListener('touchend', (e) => {
-    if (e.target.closest('button')) return;
-    // If pointer-based swipe already handled, skip to avoid double navigation
-    if (window.PointerEvent && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) {
-      // Let pointer handler do the navigation; just reset
-      touchStartX = touchEndX = touchStartY = touchEndY = 0;
-      return;
-    }
-    if (scale > 1 || isPinching) { touchStartX = touchEndX = touchStartY = touchEndY = 0; return; }
-    const dx = touchEndX - touchStartX; const dy = Math.abs(touchEndY - touchStartY);
-    if (Math.abs(dx) > 60 && dy < 50) {
-      if (dx < 0) showIndex(currentIndex+1); else showIndex(currentIndex-1);
-    }
-    touchStartX = touchEndX = touchStartY = touchEndY = 0;
-  });
 
-  // Re-render captions when language changes
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'language') {
-      // Re-fetch to keep it simple and small
-      fetch('gallery/gallery.json', { cache: 'no-store' }).then(r=>r.json()).then(renderGrid).catch(()=>{});
-    }
-  });
+    captionRefs.title.textContent = title;
 
-  // Hook into setLanguage for in-page language changes
-  (function() {
-    const original = window.setLanguage;
-    window.setLanguage = function(lang) {
-      if (typeof original === 'function') {
-        original.call(window, lang);
-      }
-      // Re-render gallery with new language
-      fetch('gallery/gallery.json', { cache: 'no-store' }).then(r=>r.json()).then(renderGrid).catch(()=>{});
+    const showMeta = (dateRaw) => {
+      const parts = [];
+      const dateText = dateRaw ? formatDisplayDate(dateRaw, lang) : '';
+      if (dateText) parts.push(dateText);
+      if (item.camera) parts.push(item.camera);
+      captionRefs.meta.textContent = parts.join('  ·  ');
+      captionRefs.meta.style.display = parts.length ? '' : 'none';
     };
-  })();
 
-  // Expose minimal legacy API for inline handlers in `index.html`
-  window.openLightbox = function(i){ showIndex(i); };
-  window.closeLightbox = closeLightbox;
-  window.navigateLightbox = function(direction){ showIndex(currentIndex + direction); };
+    captionRefs.meta.textContent = t('exif_loading', 'Loading…', lang);
+    captionRefs.meta.style.display = '';
 
+    if (item.date && item.date.trim()) {
+      showMeta(item.date);
+    } else {
+      resolveDate(data).then(showMeta);
+    }
+  }
+
+  let activePswp = null;
+  let closedByPopstate = false;
+
+  // Browser/gesture back should dismiss the lightbox, not leave the page.
+  window.addEventListener('popstate', () => {
+    if (activePswp) {
+      closedByPopstate = true;
+      activePswp.close();
+    }
+  });
+
+  async function openAt(index) {
+    if (activePswp) return;
+    const dataSource = await buildSlides();
+    const pswp = new PhotoSwipe({
+      dataSource,
+      index,
+      mainClass: 'pswp--mmw',
+      wheelToZoom: true,
+      imageClickAction: 'zoom-or-close',
+      bgClickAction: 'close',
+    });
+
+    pswp.on('uiRegister', () => {
+      pswp.ui.registerElement({
+        name: 'caption',
+        order: 10,
+        isButton: false,
+        appendTo: 'wrapper',
+        html: '<div class="pswp-caption"><div class="pswp-caption-title"></div><div class="pswp-caption-meta"></div></div>',
+        onInit: (el) => {
+          captionRefs = {
+            root: el,
+            title: el.querySelector('.pswp-caption-title'),
+            meta: el.querySelector('.pswp-caption-meta'),
+          };
+        },
+      });
+    });
+    pswp.on('change', () => updateCaption(pswp));
+
+    // Keep the corner radius visually constant (~12px) regardless of zoom level.
+    // Runs every frame so it also tracks the open/close and swipe transitions,
+    // which don't dispatch zoomPanUpdate.
+    const syncRadius = () => {
+      // Measure the current slide's image — during the close animation only
+      // currSlide's zoom-wrap shrinks, so other slides would give a wrong scale.
+      const slide = pswp.currSlide;
+      const img = slide && slide.container && slide.container.querySelector('.pswp__img');
+      if (!img || !img.offsetWidth) return;
+      const scale = img.getBoundingClientRect().width / img.offsetWidth || 1;
+      // Skip frames where PhotoSwipe is mid-resize and the measurement is garbage —
+      // otherwise the radius flashes to ~0 (square corners) for a frame or two.
+      if (!isFinite(scale) || scale < 0.05 || scale > 20) return;
+      pswp.element.style.setProperty('--pswp-rad', `${12 / scale}px`);
+    };
+    let rafId = 0;
+    const tick = () => {
+      // Keep tracking through the closing animation — pswp.isOpen flips false
+      // at close start, but the radius must keep updating until the element
+      // is removed from the DOM or the corners shrink with the image.
+      if (!pswp.element || !pswp.element.isConnected) { rafId = 0; return; }
+      syncRadius();
+      rafId = requestAnimationFrame(tick);
+    };
+    pswp.on('afterInit', () => { rafId = requestAnimationFrame(tick); });
+    pswp.on('destroy', () => {
+      cancelAnimationFrame(rafId);
+      activePswp = null;
+      // Closed via UI (X / ESC / backdrop): drop the history entry we pushed
+      // so the next Back press leaves the page normally.
+      if (!closedByPopstate) history.back();
+      closedByPopstate = false;
+    });
+
+    activePswp = pswp;
+    history.pushState({ galleryLightbox: true }, '');
+
+    pswp.init();
+    updateCaption(pswp);
+  }
+
+  // Fetch gallery data
+  fetch('gallery/gallery.json', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(items => {
+      renderGrid(items);
+      const openParam = new URLSearchParams(location.search).get('open');
+      if (openParam !== null) openAt(Math.min(Math.max(parseInt(openParam, 10) || 0, 0), items.length - 1));
+    })
+    .catch(err => {
+      console.error('Failed to load gallery.json', err);
+      grid.innerHTML = '<div style="opacity:.7">Cannot load gallery.</div>';
+    });
+
+  // Re-render captions when language changes (called by index.html switchLanguage)
+  window.setLanguage = function() {
+    if (galleryItems.length) renderGrid(galleryItems);
+  };
 })();

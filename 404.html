@@ -52,8 +52,15 @@
 <body>
   <div class="shell">
     <h1>404</h1>
-    <p>This page doesn’t exist. It may have moved, or the link may be mistyped.</p>
-    <a href="/">Back to mmw1984.com</a>
+    <p id="nf-msg">This page doesn’t exist. It may have moved, or the link may be mistyped.</p>
+    <a id="nf-home" href="/">Back to mmw1984.com</a>
   </div>
+  <script>
+    if ((navigator.language || '').startsWith('zh')) {
+      document.documentElement.lang = 'zh-HK';
+      document.getElementById('nf-msg').textContent = '呢頁唔存在。可能已經搬咗，或者條 link 打錯咗。';
+      document.getElementById('nf-home').textContent = '返去 mmw1984.com';
+    }
+  </script>
 </body>
 </html>

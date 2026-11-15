@@ -1,9 +1,10 @@
-const CACHE_NAME = 'mmw1984-cache-v12';
+const CACHE_NAME = 'mmw1984-cache-v13';
 const ASSETS = [
 	'/',
 	'/index.html',
-	'/manifest.json',
+	'/site.webmanifest',
 	'/translations.js',
+	'/gallery/gallery.json',
 	'/fonts/GoogleSansFlex-Variable.woff2',
 	'/fonts/Newsreader-Regular-latin.woff2',
 	'/fonts/Newsreader-Regular-latin-ext.woff2',
@@ -43,7 +44,7 @@ self.addEventListener('fetch', (event) => {
 					}
 					return networkRes;
 				})
-				.catch(() => cached);
+				.catch(() => cached || Response.error());
 			return cached || fetchPromise;
 		})
 	);
