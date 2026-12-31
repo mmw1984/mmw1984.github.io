@@ -14,6 +14,9 @@ import PhotoSwipe from 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photo
 
   const imgPath = item => 'gallery/' + String(item.src).replace(/^gallery\//, '');
 
+  // Alt text follows the page language, not the Chinese-only alt in gallery.json.
+  const labelOf = (item, lang) => item.caption?.[lang] || item.caption?.en || item.alt || '';
+
   // Format date for display (accepts string or Date). Localized: zh -> "YYYY年M月D日", otherwise "DD Mon YYYY"
   function formatDisplayDate(raw, lang) {
     if (!raw) return '';
@@ -100,13 +103,13 @@ import PhotoSwipe from 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photo
       fig.className = 'gallery-item';
       fig.tabIndex = 0;
       fig.setAttribute('role', 'button');
-      fig.setAttribute('aria-label', 'open image');
+      fig.setAttribute('aria-label', t('gallery_open', 'Open image', lang));
 
       const img = document.createElement('img');
       img.loading = 'lazy';
       img.decoding = 'async';
       img.src = imgPath(item);
-      img.alt = item.alt || '';
+      img.alt = labelOf(item, lang);
 
       const title = item.caption?.[lang] || item.caption?.en || '';
 
@@ -155,7 +158,7 @@ import PhotoSwipe from 'https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photo
           src: imgPath(item),
           width: d.width,
           height: d.height,
-          alt: item.alt || '',
+          alt: labelOf(item, getLang()),
           element: thumbImgs[i],
           _item: item,
         };

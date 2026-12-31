@@ -9,7 +9,7 @@
     <meta name="description" content="Marco Wong (mmw1984) - full-stack web development and cloud consultation. Form 5 student at CCCHWC, Hong Kong.">
     <meta name="keywords" content="MMW1984, Marco Wong, 黃梓峰, full-stack, Next.js, TypeScript, Cloudflare, WordPress hosting">
     <meta name="author" content="Marco Wong - mmw1984">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#151412">
 
     <!-- Open Graph -->
     <meta property="og:title" content="Marco Wong">
@@ -75,29 +75,35 @@
             font-display: swap;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        *,
+        *::before,
+        *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --canvas: #ffffff;
-            --wash: #f7f5f2;
-            --ink: #1f2322;
-            --soft: #585254;
-            --faint: #6f6a6b;
-            --rule: #e9e6e1;
-            --clay: #e1d5cd;
-            --clay-deep: #d5c2b5;
+            --ink: #151412;
+            --ink-2: #1d1b18;
+            --ivory: #E8E3D9;
+            --ivory-bright: #F2EEE4;
+            --dim: rgba(232, 227, 217, 0.64);
+            --faint: rgba(232, 227, 217, 0.42);
+            --rule: rgba(232, 227, 217, 0.14);
+            --rule-2: rgba(232, 227, 217, 0.28);
+            --line-ink: rgba(21, 20, 18, 0.2);
 
             --serif: "Newsreader", "Songti TC", "Noto Serif TC", "Source Han Serif TC", "PingFang HK", Georgia, serif;
             --sans: "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang HK", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 
             --gutter: 24px;
-            --col: 680px;
+            --max: 1080px;
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        @media (min-width: 760px) { :root { --gutter: 40px; } }
+        @media (min-width: 1120px) { :root { --gutter: 64px; } }
+
         html {
-            color-scheme: light;
-            scroll-padding-top: calc(32px + env(safe-area-inset-top, 0px));
+            color-scheme: dark;
+            scroll-padding-top: 84px;
         }
 
         @media (prefers-reduced-motion: no-preference) {
@@ -106,18 +112,19 @@
 
         body {
             font-family: var(--sans);
-            background: var(--canvas);
-            color: var(--ink);
+            background: var(--ink);
+            color: var(--ivory);
             font-size: 16px;
             line-height: 1.5;
             min-height: 100dvh;
+            overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
             text-rendering: optimizeLegibility;
         }
 
-        ::selection { background: var(--clay); color: var(--ink); }
+        ::selection { background: var(--ivory); color: var(--ink); }
 
-        :focus-visible { outline: 2px solid var(--clay-deep); outline-offset: 4px; }
+        :focus-visible { outline: 2px solid var(--ivory); outline-offset: 4px; border-radius: 6px; }
 
         img { max-width: 100%; display: block; }
         a { color: inherit; text-decoration: none; }
@@ -125,179 +132,254 @@
         svg { flex-shrink: 0; }
 
         .shell {
-            width: min(100% - (var(--gutter) * 2), var(--col));
-            margin-inline: var(--gutter) auto;
+            width: min(100% - (var(--gutter) * 2), var(--max));
+            margin-inline: auto;
         }
 
-        @media (min-width: 760px) {
-            :root { --gutter: 40px; }
-        }
+        .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
         /* ---------- Reveal ---------- */
 
         @keyframes rise {
-            from { opacity: 0; transform: translateY(12px); }
+            from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: none; }
         }
 
         html.js .reveal { opacity: 0; }
 
         html.js .reveal.in {
-            animation: rise 620ms var(--ease) calc(var(--i, 0) * 80ms) both;
+            animation: rise 720ms var(--ease) calc(var(--i, 0) * 90ms) both;
         }
 
-        /* ---------- Masthead ---------- */
+        /* ---------- Header ---------- */
 
-        .masthead { padding-top: calc(28px + env(safe-area-inset-top, 0px)); }
+        .top {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding-top: env(safe-area-inset-top, 0px);
+            background: rgba(21, 20, 18, 0.74);
+            -webkit-backdrop-filter: blur(18px) saturate(130%);
+            backdrop-filter: blur(18px) saturate(130%);
+            border-bottom: 1px solid transparent;
+            transition: border-color 360ms var(--ease);
+        }
 
-        .masthead-row {
+        .top.scrolled { border-bottom-color: var(--rule); }
+
+        .top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+            padding: 15px 0;
         }
 
-        .brand { display: inline-flex; align-items: center; gap: 10px; }
+        .brand { display: inline-flex; align-items: center; gap: 12px; }
 
-        .brand img {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            filter: grayscale(1) contrast(1.08);
-        }
+        .brand .mark { width: 32px; height: 32px; }
 
-        .brand-name {
+        .brand-word {
             font-family: var(--serif);
-            font-size: 1.125rem;
-            letter-spacing: -0.015em;
+            font-size: 1.0625rem;
+            letter-spacing: -0.01em;
+            line-height: 1;
         }
 
         .lang {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
+            position: relative;
+            isolation: isolate;
+            display: inline-flex;
+            padding: 3px;
+            gap: 2px;
+            border: 1px solid var(--rule);
+            border-radius: 999px;
+        }
+
+        /* A pill that slides under the active label instead of popping into place. */
+        .lang-thumb {
+            position: absolute;
+            z-index: -1;
+            top: 3px;
+            left: 3px;
+            height: calc(100% - 6px);
+            width: 0;
+            border-radius: 999px;
+            background: var(--ivory);
+            pointer-events: none;
+        }
+
+        .lang-thumb.ready { transition: transform 420ms var(--ease), width 420ms var(--ease); }
+
+        .lang button {
+            padding: 6px 13px;
+            border-radius: 999px;
             font-size: 0.8125rem;
+            letter-spacing: 0.03em;
+            line-height: 1.2;
+            color: var(--dim);
+            transition: color 260ms var(--ease);
+        }
+
+        .lang button:hover { color: var(--ivory); }
+        .lang button[aria-pressed="true"] { color: var(--ink); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lang-thumb.ready { transition: none; }
+        }
+
+        /* ---------- Hero ---------- */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(52px, 8vw, 104px) 0 clamp(56px, 8vw, 104px);
+        }
+
+        /* The wash echoes the emblem's split. */
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: -30%;
+            pointer-events: none;
+            background: linear-gradient(112.55deg, transparent 49.92%, rgba(232, 227, 217, 0.055) 50%);
+        }
+
+        .hero-grid {
+            position: relative;
+            display: grid;
+            gap: clamp(44px, 7vw, 80px);
+            align-items: center;
+        }
+
+        @media (min-width: 920px) {
+            .hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+        }
+
+        .eyebrow {
+            font-size: 0.6875rem;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
             color: var(--faint);
         }
 
-        .lang button {
-            position: relative;
-            padding-bottom: 3px;
-            letter-spacing: 0.02em;
-            transition: color 220ms var(--ease);
-        }
-
-        .lang button::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 3px;
-            background: var(--clay);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 320ms var(--ease);
-        }
-
-        .lang button[aria-pressed="true"] { color: var(--ink); }
-        .lang button[aria-pressed="true"]::after { transform: scaleX(1); }
-        .lang button:hover { color: var(--ink); }
-
-        .lang-sep { color: var(--rule); }
-
-        /* ---------- Main ---------- */
-
-        main { padding-top: clamp(52px, 9vw, 96px); padding-bottom: 8px; }
-
         .greeting {
+            margin-top: 22px;
             font-family: var(--serif);
-            font-size: clamp(2.125rem, 1.3rem + 3.2vw, 3.25rem);
-            line-height: 1.08;
-            letter-spacing: -0.022em;
+            font-weight: 400;
+            font-size: clamp(2.45rem, 1.2rem + 5.6vw, 4.85rem);
+            line-height: 1.02;
+            letter-spacing: -0.028em;
             text-wrap: balance;
         }
 
         .lead {
-            margin-top: 20px;
+            margin-top: 24px;
             font-family: var(--serif);
-            font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+            font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
             line-height: 1.42;
-            letter-spacing: -0.012em;
-            color: var(--soft);
-            max-width: 34ch;
+            letter-spacing: -0.01em;
+            color: var(--dim);
+            max-width: 24ch;
             text-wrap: pretty;
         }
-
-        /* ---------- CTAs ---------- */
 
         .ctas {
             list-style: none;
             display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 38px;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 40px;
         }
 
         .cta {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            width: fit-content;
-            border-radius: 12px;
-            font-family: var(--serif);
-            font-size: clamp(1.1875rem, 1.05rem + 0.4vw, 1.3125rem);
-            line-height: 1.3;
-            letter-spacing: -0.012em;
-        }
-
-        .cta-label { position: relative; isolation: isolate; display: inline-block; }
-
-        .cta-label::before {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            left: -0.08em;
-            right: -0.08em;
-            bottom: 0.06em;
-            height: 0.42em;
-            border-radius: 0.18em;
-            background: var(--clay);
-            transition: height 320ms var(--ease), background-color 320ms var(--ease);
-        }
-
-        .cta:hover .cta-label::before,
-        .cta:focus-visible .cta-label::before {
-            height: 0.66em;
-            background: var(--clay-deep);
+            gap: 9px;
+            padding: 13px 20px;
+            border: 1px solid var(--rule-2);
+            border-radius: 999px;
+            font-size: 0.9375rem;
+            line-height: 1;
+            letter-spacing: 0.005em;
+            color: var(--ivory);
+            transition: background-color 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease);
         }
 
         .cta svg {
-            width: 17px;
-            height: 17px;
-            stroke: var(--faint);
-            transition: transform 320ms var(--ease), stroke 320ms var(--ease);
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            opacity: 0.75;
+            transition: transform 340ms var(--ease), opacity 300ms var(--ease);
         }
 
+        .cta:hover,
+        .cta:focus-visible { background: rgba(232, 227, 217, 0.09); border-color: var(--ivory); }
+
         .cta:hover svg,
-        .cta:focus-visible svg { transform: translateX(4px); stroke: var(--ink); }
+        .cta:focus-visible svg { opacity: 1; transform: translateX(3px); }
+
+        .cta.primary {
+            background: var(--ivory);
+            border-color: var(--ivory);
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .cta.primary:hover,
+        .cta.primary:focus-visible { background: var(--ivory-bright); border-color: var(--ivory-bright); }
+
+        .cta-down:hover svg,
+        .cta-down:focus-visible svg { transform: translateY(3px); }
+
+        .hero-mark {
+            position: relative;
+            display: grid;
+            place-items: center;
+            justify-self: center;
+            width: 100%;
+        }
+
+        .hero-mark::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: min(84%, 400px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(232, 227, 217, 0.12), rgba(232, 227, 217, 0) 68%);
+        }
+
+        .hero-mark .mark {
+            position: relative;
+            width: min(100%, 430px);
+            height: auto;
+            filter: drop-shadow(0 26px 70px rgba(0, 0, 0, 0.55));
+        }
+
+        @media (max-width: 600px) {
+            .hero-mark .mark { width: min(72%, 250px); }
+        }
+
 
         /* ---------- Blocks ---------- */
 
-        .block { margin-top: clamp(64px, 11vw, 104px); }
+        .block { margin-top: clamp(76px, 10vw, 128px); }
 
         .block-head {
             display: flex;
-            align-items: baseline;
-            gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--rule);
-            margin-bottom: 26px;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: clamp(24px, 3vw, 40px);
         }
 
         .block-num {
-            font-size: 0.75rem;
-            letter-spacing: 0.04em;
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.375rem;
+            line-height: 1;
             color: var(--faint);
             font-variant-numeric: tabular-nums;
         }
@@ -305,62 +387,60 @@
         .block-head h2 {
             font-size: 0.8125rem;
             font-weight: 500;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
+            white-space: nowrap;
         }
+
+        .block-head::after {
+            content: "";
+            flex: 1 1 auto;
+            height: 1px;
+            background: var(--rule);
+        }
+
+        .prose { max-width: 42em; }
 
         .prose p {
             font-family: var(--serif);
-            font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-            line-height: 1.55;
-            letter-spacing: -0.008em;
+            font-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);
+            line-height: 1.6;
+            letter-spacing: -0.006em;
             text-wrap: pretty;
-            hanging-punctuation: first last;
         }
 
-        .prose p + p { margin-top: 16px; }
+        /* ---------- Plates ---------- */
 
-        /* ---------- Spec rows ---------- */
-
-        .spec > * + * { border-top: 1px solid var(--rule); }
-
-        .spec-row {
+        .plate {
             display: grid;
-            grid-template-columns: 132px 1fr;
-            gap: 24px;
-            padding: 18px 0;
+            grid-template-columns: minmax(160px, 24%) 1fr;
+            align-items: baseline;
+            gap: 12px;
+            padding: 24px 0;
+            border-top: 1px solid var(--rule);
         }
 
-        .spec-row dt {
-            font-size: 0.8125rem;
-            letter-spacing: 0.02em;
-            color: var(--soft);
-            padding-top: 5px;
+        .plate:last-child { border-bottom: 1px solid var(--rule); }
+
+        .plate-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--dim);
         }
 
-        .spec-row dd { font-family: var(--serif); }
-
-        .stack {
+        .plate-body {
             display: flex;
             flex-wrap: wrap;
-            gap: 2px 12px;
-            font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-            line-height: 1.5;
+            gap: 6px clamp(20px, 3vw, 44px);
+            font-family: var(--serif);
+            font-size: clamp(1.25rem, 2vw, 1.625rem);
+            line-height: 1.4;
         }
 
-        .stack .sep { color: var(--rule); }
+        .plate-body span { white-space: nowrap; }
 
-        .spec-note {
-            font-family: var(--sans);
-            font-size: 0.8125rem;
-            color: var(--faint);
-            margin-bottom: 8px;
-        }
-
-        @media (max-width: 560px) {
-            .spec-row { grid-template-columns: 1fr; gap: 8px; padding: 16px 0; }
-            .spec-row dt { padding-top: 0; }
-            .gallery-meta { flex-direction: column; align-items: flex-start; gap: 3px; }
+        @media (max-width: 680px) {
+            .plate { grid-template-columns: 1fr; padding: 20px 0; }
         }
 
         /* ---------- Gallery ---------- */
@@ -368,43 +448,68 @@
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 28px 20px;
+            gap: 20px 16px;
+            counter-reset: shot;
+        }
+
+        @media (min-width: 820px) {
+            .gallery-grid { gap: 28px; }
+            .gallery-item:nth-child(even) { margin-top: 64px; }
         }
 
         .gallery-item {
+            position: relative;
             cursor: pointer;
+            counter-increment: shot;
             -webkit-tap-highlight-color: transparent;
-        }
-
-        .gallery-item img {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-            -webkit-user-drag: none;
         }
 
         .gallery-item img {
             width: 100%;
             aspect-ratio: 4 / 5;
             object-fit: cover;
-            border-radius: 12px;
-            background: var(--wash);
-            transition: transform 520ms var(--ease);
+            border-radius: 20px;
+            background: var(--ink-2);
+            user-select: none;
+            -webkit-user-drag: none;
+            transition: transform 800ms var(--ease), filter 600ms var(--ease);
         }
 
         .gallery-item:hover img,
-        .gallery-item:focus-visible img { transform: scale(1.015); }
+        .gallery-item:focus-visible img { transform: scale(1.018); filter: brightness(0.9); }
+
+        .gallery-item::before {
+            content: counter(shot, decimal-leading-zero);
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 1;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(21, 20, 18, 0.72);
+            color: var(--ivory);
+            font-size: 0.6875rem;
+            letter-spacing: 0.1em;
+            font-variant-numeric: tabular-nums;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+        }
+
+        .gallery-item:hover::before,
+        .gallery-item:focus-visible::before { opacity: 1; transform: none; }
 
         .gallery-meta {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
             gap: 12px;
-            padding-top: 9px;
+            padding-top: 12px;
         }
 
         .gallery-caption {
             font-family: var(--serif);
-            font-size: 1rem;
+            font-size: 1.0625rem;
             letter-spacing: -0.005em;
         }
 
@@ -415,42 +520,193 @@
             white-space: nowrap;
         }
 
+        @media (max-width: 560px) {
+            .gallery-meta { flex-direction: column; align-items: flex-start; gap: 3px; }
+        }
+
         /* ---------- Contact ---------- */
 
-        .email-line {
+        .contact-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--ivory);
+            color: var(--ink);
+            border-radius: 32px;
+            padding: clamp(28px, 4.5vw, 60px) clamp(24px, 4vw, 56px) clamp(32px, 4.5vw, 60px);
+        }
+
+        .contact-stamp {
+            width: 40px;
+            height: 40px;
+            opacity: 0.9;
+        }
+
+        .contact-head {
+            position: relative;
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
             gap: 16px;
-            margin-top: 22px;
+            margin-bottom: 20px;
         }
 
-        .copy-btn {
+        .contact-head .block-num { color: rgba(21, 20, 18, 0.4); }
+
+        .contact-head h2 {
             font-size: 0.8125rem;
-            color: var(--faint);
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .contact-rule {
+            flex: 1 1 auto;
+            height: 1px;
+            background: var(--line-ink);
+        }
+
+        .contact-form {
+            position: relative;
+            margin-top: clamp(28px, 3.5vw, 44px);
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 560px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        .form-field { display: flex; flex-direction: column; gap: 6px; }
+
+        .form-field label {
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(21, 20, 18, 0.55);
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            font-family: var(--serif);
+            font-size: 1.125rem;
+            letter-spacing: -0.005em;
+            color: var(--ink);
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid var(--line-ink);
+            border-radius: 0;
+            padding: 9px 0;
+            transition: border-color 240ms var(--ease);
+        }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            outline: none;
+            border-bottom-color: var(--ink);
+        }
+
+        .form-field input:focus-visible,
+        .form-field select:focus-visible,
+        .form-field textarea:focus-visible { outline: 2px solid rgba(21, 20, 18, 0.45); outline-offset: 2px; }
+
+        .form-field select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 22px;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23151412' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.15em center;
+        }
+
+        .form-field textarea { resize: vertical; min-height: 7.5em; }
+
+        .form-hp {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .contact-card .cta.primary {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--ivory);
+        }
+
+        .contact-card .cta.primary:hover,
+        .contact-card .cta.primary:focus-visible { background: #26231f; border-color: #26231f; }
+
+        .form-submit { align-self: flex-start; }
+        .form-submit:disabled { opacity: 0.45; cursor: default; }
+
+        .form-status {
+            font-size: 0.8125rem;
+            color: rgba(21, 20, 18, 0.55);
+            min-height: 1.2em;
+        }
+
+        .form-status.ok { color: var(--ink); }
+        .form-status.err { color: #9B2C1C; }
+
+        .contact-mail {
+            position: relative;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line-ink);
+        }
+
+        .contact-mail a {
+            font-family: var(--serif);
+            font-size: 1.1875rem;
+            letter-spacing: -0.005em;
             text-decoration: underline;
             text-decoration-thickness: 1px;
-            text-underline-offset: 3px;
-            text-decoration-color: var(--rule);
-            transition: color 220ms var(--ease), text-decoration-color 220ms var(--ease);
+            text-underline-offset: 4px;
+            text-decoration-color: rgba(21, 20, 18, 0.3);
+            transition: text-decoration-color 240ms var(--ease);
         }
 
-        .copy-btn:hover { color: var(--ink); text-decoration-color: var(--ink); }
-        .copy-btn.copied { color: var(--ink); text-decoration-color: var(--clay-deep); }
+        .contact-mail a:hover { text-decoration-color: var(--ink); }
 
         /* ---------- Colophon ---------- */
 
         .colophon {
-            margin-top: clamp(72px, 12vw, 112px);
-            padding: 26px 0 calc(44px + env(safe-area-inset-bottom, 0px));
-            border-top: 1px solid var(--rule);
+            margin-top: clamp(84px, 10vw, 140px);
+            padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+            overflow: hidden;
+        }
+
+        .wordmark {
+            font-family: var(--serif);
+            font-size: min(15.5vw, 10.5rem);
+            line-height: 1.15;
+            letter-spacing: -0.045em;
+            color: rgba(232, 227, 217, 0.22);
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            margin-bottom: 10px;
         }
 
         .colophon-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px 28px;
+            gap: 8px 24px;
             justify-content: space-between;
+            padding-top: 22px;
+            border-top: 1px solid var(--rule);
             font-size: 0.8125rem;
             color: var(--faint);
         }
@@ -459,11 +715,11 @@
             text-decoration: underline;
             text-decoration-thickness: 1px;
             text-underline-offset: 3px;
-            text-decoration-color: var(--rule);
-            transition: color 220ms var(--ease), text-decoration-color 220ms var(--ease);
+            text-decoration-color: var(--rule-2);
+            transition: color 240ms var(--ease), text-decoration-color 240ms var(--ease);
         }
 
-        .colophon a:hover { color: var(--ink); text-decoration-color: var(--ink); }
+        .colophon a:hover { color: var(--ivory); text-decoration-color: var(--ivory); }
 
         /* ---------- PhotoSwipe caption ---------- */
 
@@ -483,7 +739,7 @@
             bottom: calc(32px + env(safe-area-inset-bottom, 0px));
             padding: 0 24px;
             text-align: center;
-            color: #f4f2ef;
+            color: var(--ivory);
             pointer-events: none;
         }
 
@@ -497,7 +753,7 @@
             margin-top: 4px;
             font-family: var(--sans);
             font-size: 0.75rem;
-            color: #9a9b98;
+            color: rgba(232, 227, 217, 0.55);
         }
 
         /* ---------- Reduced motion ---------- */
@@ -514,53 +770,82 @@
     </style>
 </head>
 <body>
-    <header class="masthead reveal">
-        <div class="shell masthead-row">
+    <!-- Brand emblem: the split mark, defined once and reused. -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <defs>
+            <clipPath id="mw-cut"><path d="M566.134 0H800V800H233.866Z"/></clipPath>
+            <path id="mw-glyph" transform="translate(64 132) skewX(-12)" stroke-width="17" stroke-linejoin="round" d="M112 349C159 313 170 224 212 224C237 224 240 247 239 282C256 243 282 207 311 207C344 207 341 250 338 287C359 238 385 179 422 179C447 179 455 198 455 231V340C455 376 460 385 473 377C502 358 529 282 538 242L575 235V324C575 347 580 352 591 345C611 332 642 267 643 216C643 202 634 194 626 186C609 168 622 144 643 147C693 154 636 314 594 353C560 385 536 364 536 329V286C517 342 490 397 453 397C420 397 414 366 414 336V225C414 201 410 196 397 208C369 234 329 335 329 362L289 369L299 252C301 232 295 227 283 238C255 262 230 334 226 367L185 374L201 264C204 239 199 245 191 259C171 295 151 336 112 349Z"/>
+            <g id="mw-mark">
+                <circle cx="400" cy="400" r="368" fill="none" stroke="#E8E3D9" stroke-width="8"/>
+                <use href="#mw-glyph" fill="#E8E3D9" stroke="#E8E3D9"/>
+                <g clip-path="url(#mw-cut)">
+                    <circle cx="400" cy="400" r="372" fill="#E8E3D9"/>
+                    <use href="#mw-glyph" fill="#151412" stroke="#151412"/>
+                </g>
+            </g>
+            <g id="mw-mark-ink">
+                <circle cx="400" cy="400" r="368" fill="none" stroke="#151412" stroke-width="8"/>
+                <use href="#mw-glyph" fill="#151412" stroke="#151412"/>
+            </g>
+        </defs>
+    </svg>
+
+    <header class="top" id="siteHeader">
+        <div class="shell top-row">
             <a href="/" class="brand">
-                <img src="notion-avatar-1736580317649.png" alt="" aria-hidden="true">
-                <span class="brand-name">mmw1984</span>
+                <svg class="mark" viewBox="0 0 800 800" aria-hidden="true"><use href="#mw-mark"/></svg>
+                <span class="brand-word">mmw1984</span>
             </a>
             <div class="lang" role="group" aria-label="Language / 語言">
+                <span class="lang-thumb" aria-hidden="true"></span>
                 <button type="button" data-lang="en" aria-pressed="false">EN</button>
-                <span class="lang-sep" aria-hidden="true">/</span>
                 <button type="button" data-lang="zh-HK" aria-pressed="true">繁</button>
             </div>
         </div>
     </header>
 
-    <main class="shell">
-        <section class="intro" aria-labelledby="greeting">
-            <h1 class="greeting reveal" id="greeting" style="--i:1" data-i18n="hero_title">你好，我係黃梓峰。</h1>
-            <p class="lead reveal" style="--i:2" data-i18n="hero_subtitle">用 AI 製作真嘅 app</p>
-            <ul class="ctas reveal" style="--i:3">
-                <li>
-                    <a class="cta" href="https://blog.mmw1984.com" target="_blank" rel="noopener">
-                        <span class="cta-label" data-i18n="btn_blog">睇一睇我嘅 blog</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a class="cta" href="https://github.com/mmw1984" target="_blank" rel="noopener">
-                        <span class="cta-label">GitHub</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a class="cta" href="https://instagram.com/tszfung.w" target="_blank" rel="noopener">
-                        <span class="cta-label">Instagram</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                    </a>
-                </li>
-                <li>
-                    <a class="cta" href="mailto:me@mmw1984.com">
-                        <span class="cta-label" data-i18n="btn_contact">Email 我</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                    </a>
-                </li>
-            </ul>
+    <main>
+        <section class="hero" aria-labelledby="greeting">
+            <div class="shell hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow reveal" style="--i:0">Marco Wong — mmw1984</p>
+                    <h1 class="greeting reveal" id="greeting" style="--i:1" data-i18n="hero_title">你好，我係黃梓峰。</h1>
+                    <p class="lead reveal" style="--i:2" data-i18n="hero_subtitle">我係香港嘅中學生，平時鍾意寫 app。</p>
+                    <ul class="ctas reveal" style="--i:3">
+                        <li>
+                            <a class="cta primary" href="https://blog.mmw1984.com" target="_blank" rel="noopener">
+                                <span class="cta-label" data-i18n="btn_blog">睇一睇我嘅 blog</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="cta" href="https://github.com/mmw1984" target="_blank" rel="noopener">
+                                <span class="cta-label">GitHub</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="cta" href="https://instagram.com/tszfung.w" target="_blank" rel="noopener">
+                                <span class="cta-label">Instagram</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="cta cta-down" href="#contact">
+                                <span class="cta-label" data-i18n="btn_contact">聯絡我</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="hero-mark reveal" style="--i:2" aria-hidden="true">
+                    <svg class="mark" viewBox="0 0 800 800"><use href="#mw-mark"/></svg>
+                </div>
+            </div>
         </section>
 
-        <section id="about" class="block reveal">
+        <section id="about" class="block shell reveal">
             <div class="block-head">
                 <span class="block-num">01</span>
                 <h2 data-i18n="about_title">關於我</h2>
@@ -570,48 +855,41 @@
             </div>
         </section>
 
-        <section id="skills" class="block reveal">
+        <section id="skills" class="block shell reveal">
             <div class="block-head">
                 <span class="block-num">02</span>
                 <h2 data-i18n="skills_title">技能同專長</h2>
             </div>
-            <dl class="spec">
-                <div class="spec-row">
-                    <dt data-i18n="software_skills">軟件技能</dt>
-                    <dd>
-                        <div class="stack">
-                            <span>WordPress</span><span class="sep" aria-hidden="true">/</span>
-                            <span>Notion</span><span class="sep" aria-hidden="true">/</span>
-                            <span>C++</span>
-                        </div>
-                    </dd>
-                </div>
-                <div class="spec-row">
-                    <dt data-i18n="vibe_label">Vibe Coding</dt>
-                    <dd>
-                        <p class="spec-note" data-i18n="vibe_line">連續三年 Vibe Coding。</p>
-                        <div class="stack">
-                            <span>Codex</span><span class="sep" aria-hidden="true">/</span>
-                            <span>Cursor</span><span class="sep" aria-hidden="true">/</span>
-                            <span>GitHub Copilot</span><span class="sep" aria-hidden="true">/</span>
-                            <span>OpenCode</span>
-                        </div>
-                    </dd>
-                </div>
-                <div class="spec-row">
-                    <dt data-i18n="language_skills">語言能力</dt>
-                    <dd>
-                        <div class="stack">
-                            <span data-i18n="lang_cantonese">廣東話</span><span class="sep" aria-hidden="true">/</span>
-                            <span data-i18n="lang_mandarin">普通話</span><span class="sep" aria-hidden="true">/</span>
-                            <span data-i18n="lang_english">英文</span>
-                        </div>
-                    </dd>
-                </div>
-            </dl>
+            <div class="plates">
+                <article class="plate">
+                    <h3 class="plate-label" data-i18n="software_skills">軟件技能</h3>
+                    <p class="plate-body">
+                        <span>WordPress</span>
+                        <span>Notion</span>
+                        <span>C++</span>
+                    </p>
+                </article>
+                <article class="plate">
+                    <h3 class="plate-label" data-i18n="vibe_label">Vibe Coding</h3>
+                    <p class="plate-body">
+                        <span>Codex</span>
+                        <span>Cursor</span>
+                        <span>GitHub Copilot</span>
+                        <span>OpenCode</span>
+                    </p>
+                </article>
+                <article class="plate">
+                    <h3 class="plate-label" data-i18n="language_skills">語言能力</h3>
+                    <p class="plate-body">
+                        <span data-i18n="lang_cantonese">廣東話</span>
+                        <span data-i18n="lang_mandarin">普通話</span>
+                        <span data-i18n="lang_english">英文</span>
+                    </p>
+                </article>
+            </div>
         </section>
 
-        <section id="gallery" class="block reveal">
+        <section id="gallery" class="block shell reveal">
             <div class="block-head">
                 <span class="block-num">03</span>
                 <h2 data-i18n="gallery_title">作品集</h2>
@@ -619,27 +897,63 @@
             <div class="gallery-grid" id="galleryGrid"></div>
         </section>
 
-        <section id="contact" class="block reveal">
-            <div class="block-head">
-                <span class="block-num">04</span>
-                <h2 data-i18n="contact_title">聯絡我</h2>
-            </div>
-            <div class="prose">
-                <p data-i18n="contact_subtitle">最快搵到我嘅方法係 email — 我會盡快回覆你。</p>
-            </div>
-            <div class="email-line">
-                <a class="cta" href="mailto:me@mmw1984.com">
-                    <span class="cta-label">me@mmw1984.com</span>
-                </a>
-                <button type="button" class="copy-btn" id="copyEmailBtn" onclick="copyEmail()" data-i18n="copy_email">複製</button>
+        <section id="contact" class="block shell reveal">
+            <div class="contact-card">
+                <div class="contact-head">
+                    <span class="block-num">04</span>
+                    <h2 data-i18n="contact_title">聯絡我</h2>
+                    <span class="contact-rule" aria-hidden="true"></span>
+                    <svg class="contact-stamp" viewBox="0 0 800 800" aria-hidden="true"><use href="#mw-mark-ink"/></svg>
+                </div>
+                <form class="contact-form" id="contactForm">
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="cf-name" data-i18n="form_name">你嘅名稱</label>
+                            <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="100" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="cf-email" data-i18n="form_email">你嘅電郵</label>
+                            <input id="cf-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="cf-subject" data-i18n="form_subject">主旨</label>
+                        <select id="cf-subject" name="subject" required>
+                            <option value="collab" data-i18n="opt_collab">合作／project</option>
+                            <option value="school" data-i18n="opt_school">學校／學生會</option>
+                            <option value="other" data-i18n="opt_other" selected>其他</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="cf-message" data-i18n="form_message">訊息</label>
+                        <textarea id="cf-message" name="message" rows="5" maxlength="5000" required></textarea>
+                    </div>
+                    <div class="form-hp" aria-hidden="true">
+                        <label for="cf-company">Company</label>
+                        <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+                    <button type="submit" class="cta primary form-submit" id="cfSubmit">
+                        <span class="cta-label" data-i18n="form_send">傳送</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                    </button>
+                    <p class="form-status" id="cfStatus" role="status" aria-live="polite"></p>
+                </form>
+                <p class="contact-mail"><a href="mailto:me@mmw1984.com">me@mmw1984.com</a></p>
             </div>
         </section>
     </main>
 
     <footer class="colophon">
-        <div class="shell colophon-row">
-            <p>&copy; 2026 Marco Wong (mmw1984)</p>
-            <p><a href="https://github.com/mmw1984/mmw1984.github.io" target="_blank" rel="noopener" data-i18n="footer_source">源碼</a></p>
+        <div class="shell">
+            <p class="wordmark" aria-hidden="true">mmw1984</p>
+            <div class="colophon-row">
+                <p>&copy; <span id="copyright-years">2025</span> Marco Wong (mmw1984)</p>
+                <script>
+                    const hkYear = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Hong_Kong' }).format(new Date());
+                    if (Number(hkYear) > 2025) document.getElementById('copyright-years').textContent = `2025–${hkYear}`;
+                </script>
+                <p><a href="https://github.com/mmw1984/mmw1984.github.io" target="_blank" rel="noopener" data-i18n="footer_source">源碼</a></p>
+            </div>
         </div>
     </footer>
 
@@ -651,7 +965,7 @@
         }
     </script>
 
-    <script type="module" src="gallery/gallery.js?v=8"></script>
+    <script type="module" src="gallery/gallery.js?v=9"></script>
 
     <script>
         const LANGS = ['en', 'zh-HK'];
@@ -677,7 +991,26 @@
                 btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
             });
             document.documentElement.lang = lang;
+            moveLangThumb();
         }
+
+        // Slide the pill so it sits under whichever language is active.
+        function moveLangThumb() {
+            const thumb = document.querySelector('.lang-thumb');
+            const active = document.querySelector('.lang button[aria-pressed="true"]');
+            if (!thumb || !active) return;
+            thumb.style.width = `${active.offsetWidth}px`;
+            thumb.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+        }
+
+        window.addEventListener('resize', moveLangThumb);
+
+        // Draw the pill once the buttons have their real sizes, so the first
+        // switch slides instead of jumping; fonts arriving later re-measure it.
+        moveLangThumb();
+        const enThumb = document.querySelector('.lang-thumb');
+        enThumb.classList.add('ready');
+        if (document.fonts) document.fonts.ready.then(moveLangThumb);
 
         function switchLanguage(lang) {
             if (!LANGS.includes(lang) || lang === currentLang) return;
@@ -695,6 +1028,12 @@
             if (btn) switchLanguage(btn.dataset.lang);
         });
 
+        // Hairline under the masthead once the page scrolls.
+        const siteHeader = document.getElementById('siteHeader');
+        const onScroll = () => siteHeader.classList.toggle('scrolled', window.scrollY > 8);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+
         // Stagger content in as it enters the viewport.
         const revealTargets = document.querySelectorAll('.reveal');
         if ('IntersectionObserver' in window) {
@@ -710,24 +1049,41 @@
             revealTargets.forEach(el => el.classList.add('in'));
         }
 
-        function copyEmail() {
-            const email = 'me@mmw1984.com';
-            const btn = document.getElementById('copyEmailBtn');
-            const t = key => (translations[currentLang] && translations[currentLang][key]) || key;
-            const done = () => {
-                btn.textContent = t('copied');
-                btn.classList.add('copied');
-                setTimeout(() => {
-                    btn.textContent = t('copy_email');
-                    btn.classList.remove('copied');
-                }, 1600);
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(email).then(done).catch(() => window.prompt('Copy email address:', email));
-            } else {
-                window.prompt('Copy email address:', email);
+        const CONTACT_ENDPOINT = '/api/contact';
+        const contactForm = document.getElementById('contactForm');
+        const t = key => (translations[currentLang] && translations[currentLang][key]) || key;
+
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('cfSubmit');
+            const status = document.getElementById('cfStatus');
+            const fd = new FormData(contactForm);
+            btn.disabled = true;
+            status.className = 'form-status';
+            status.textContent = t('form_sending');
+            try {
+                const res = await fetch(CONTACT_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: fd.get('name'),
+                        email: fd.get('email'),
+                        subject: fd.get('subject'),
+                        message: fd.get('message'),
+                        company: fd.get('company'),
+                    }),
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                status.className = 'form-status ok';
+                status.textContent = t('form_sent');
+                contactForm.reset();
+            } catch {
+                status.className = 'form-status err';
+                status.textContent = t('form_error');
+            } finally {
+                btn.disabled = false;
             }
-        }
+        });
 
         applyLangUI(currentLang);
         updateContent();

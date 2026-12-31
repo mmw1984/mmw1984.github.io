@@ -2,14 +2,15 @@ const translations = {
     'en': {
         // Gallery
         'gallery_title': 'Gallery',
+        'gallery_open': 'Open image',
         'exif_loading': 'Loading…',
         'exif_na': 'Date not available',
 
         // Intro
         'hero_title': "Hello, I'm Marco Wong.",
-        'hero_subtitle': 'Building real apps with AI',
+        'hero_subtitle': 'I’m a student in Hong Kong. I build apps in my spare time.',
         'btn_blog': 'Read my blog',
-        'btn_contact': 'Email me',
+        'btn_contact': 'Get in touch',
 
         // About
         'about_title': 'About',
@@ -19,7 +20,6 @@ const translations = {
         'skills_title': 'Skills & Expertise',
         'software_skills': 'Software',
         'vibe_label': 'Vibe coding',
-        'vibe_line': 'Since 2023',
         'language_skills': 'Languages',
         'lang_cantonese': 'Cantonese',
         'lang_mandarin': 'Mandarin',
@@ -27,9 +27,17 @@ const translations = {
 
         // Contact
         'contact_title': 'Get in touch',
-        'contact_subtitle': "The fastest way to reach me is by email — I'll get back to you as soon as possible.",
-        'copy_email': 'Copy',
-        'copied': 'Copied',
+        'form_name': 'Your name',
+        'form_email': 'Your email',
+        'form_subject': 'Subject',
+        'opt_collab': 'Collaboration / project',
+        'opt_school': "School / Students' Association",
+        'opt_other': 'Other',
+        'form_message': 'Message',
+        'form_send': 'Send',
+        'form_sending': 'Sending…',
+        'form_sent': "Sent — I'll get back to you soon.",
+        'form_error': 'Something went wrong — please try again.',
 
         // Footer
         'footer_source': 'Source'
@@ -37,14 +45,15 @@ const translations = {
     'zh-HK': {
         // Gallery
         'gallery_title': '作品集',
+        'gallery_open': '開啟圖片',
         'exif_loading': '載入中…',
         'exif_na': '沒有可用日期',
 
         // Intro
         'hero_title': '你好，我係黃梓峰。',
-        'hero_subtitle': '用 AI 製作真嘅 app',
+        'hero_subtitle': '我係香港嘅中學生，平時鍾意寫 app。',
         'btn_blog': '睇一睇我嘅 blog',
-        'btn_contact': 'Email 我',
+        'btn_contact': '聯絡我',
 
         // About
         'about_title': '關於我',
@@ -54,7 +63,6 @@ const translations = {
         'skills_title': '技能同專長',
         'software_skills': '軟件技能',
         'vibe_label': 'Vibe Coding',
-        'vibe_line': 'Since 2023',
         'language_skills': '語言能力',
         'lang_cantonese': '廣東話',
         'lang_mandarin': '普通話',
@@ -62,9 +70,17 @@ const translations = {
 
         // Contact
         'contact_title': '聯絡我',
-        'contact_subtitle': '最快搵到我嘅方法係 email — 我會盡快回覆你。',
-        'copy_email': '複製',
-        'copied': '已複製',
+        'form_name': '你嘅名稱',
+        'form_email': '你嘅電郵',
+        'form_subject': '主旨',
+        'opt_collab': '合作／project',
+        'opt_school': '學校／學生會',
+        'opt_other': '其他',
+        'form_message': '訊息',
+        'form_send': '傳送',
+        'form_sending': '傳送緊…',
+        'form_sent': '已經送出！我會盡快覆你。',
+        'form_error': '出咗問題，請再試一次。',
 
         // Footer
         'footer_source': '源碼'

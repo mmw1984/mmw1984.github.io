@@ -1,0 +1,13 @@
+name = "mmw1984-contact"
+main = "index.js"
+compatibility_date = "2025-11-01"
+
+workers_dev = true
+preview_urls = false
+
+routes = [
+    { pattern = "mmw1984.com/api/contact", zone_name = "mmw1984.com" }
+]
+
+[vars]
+ALLOWED_ORIGIN = "https://mmw1984.com, http://localhost:8080, http://127.0.0.1:8080"
