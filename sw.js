@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmw1984-cache-v18';
+const CACHE_NAME = 'mmw1984-cache-v19';
 const ASSETS = [
 	'/',
 	'/index.html',

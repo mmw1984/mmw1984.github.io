@@ -19,6 +19,7 @@
     <meta property="og:url" content="https://mmw1984.com/">
 
     <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -876,6 +877,7 @@
                         <span>Cursor</span>
                         <span>GitHub Copilot</span>
                         <span>OpenCode</span>
+                        <span>Devin</span>
                     </p>
                 </article>
                 <article class="plate">
@@ -887,6 +889,7 @@
                     </p>
                 </article>
             </div>
+
         </section>
 
         <section id="gallery" class="block shell reveal">
@@ -926,7 +929,7 @@
                     </div>
                     <div class="form-field">
                         <label for="cf-message" data-i18n="form_message">訊息</label>
-                        <textarea id="cf-message" name="message" rows="5" maxlength="5000" required></textarea>
+                        <textarea id="cf-message" name="message" rows="5" maxlength="1000" required></textarea>
                     </div>
                     <div class="form-hp" aria-hidden="true">
                         <label for="cf-company">Company</label>
@@ -1049,7 +1052,8 @@
             revealTargets.forEach(el => el.classList.add('in'));
         }
 
-        const CONTACT_ENDPOINT = '/api/contact';
+        // Shared contact Worker (lost-and-found), which whitelists mmw1984.com.
+        const CONTACT_ENDPOINT = 'https://lost-and-found-contact.tszfeng43.workers.dev';
         const contactForm = document.getElementById('contactForm');
         const t = key => (translations[currentLang] && translations[currentLang][key]) || key;
 
@@ -1070,6 +1074,8 @@
                         email: fd.get('email'),
                         subject: fd.get('subject'),
                         message: fd.get('message'),
+                        language: currentLang,
+                        pageUrl: location.href,
                         company: fd.get('company'),
                     }),
                 });
